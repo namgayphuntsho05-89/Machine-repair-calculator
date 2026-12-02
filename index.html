@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Repair Rate Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f8;color:#202b3c;font-family:Arial,sans-serif}
+header{background:#153653;color:white;padding:22px 16px;text-align:center}
+header h2{margin:0 0 7px}
+header p{margin:0;color:#c9d9e8}
+main{max-width:650px;margin:18px auto;padding:0 13px 30px}
+.card{background:white;border-radius:12px;padding:17px;margin-bottom:15px;box-shadow:0 2px 8px #0000000c}
+h3{font-size:16px;margin:0 0 15px;color:#153653}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd4df;border-radius:7px;font-size:15px;background:white;color:#202b3c}
+textarea{min-height:65px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:7px;padding:12px 15px;font-size:14px;font-weight:bold}
+.add{background:#e5effa;color:#15528a;margin-top:12px}
+.remove{background:#fee9e9;color:#a32626;padding:8px}
+.calculate{background:#087b51;color:white;width:100%;margin-top:15px;font-size:16px}
+.secondary{background:#e7edf4;color:#243c55}
+.part{border:1px solid #e0e5eb;padding:10px;border-radius:8px;margin:10px 0}
+.result{background:#153653;color:white;border-radius:12px;padding:20px;margin-top:15px}
+.result h3{color:white}
+.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff30;font-size:14px}
+.total{font-size:25px;font-weight:bold;padding-top:16px}
+.small{font-size:12px;color:#d1dfeb;margin-top:8px}
+.actions{display:flex;gap:10px;margin-top:14px}
+.actions button{flex:1}
+footer{text-align:center;color:#778494;font-size:12px;padding:15px}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+@media print{
+body{background:white}
+header{background:white;color:black}
+header p{color:#444}
+main{max-width:100%;margin:0}
+.card{box-shadow:none;border:1px solid #ddd}
+.result{background:white;color:black;border:1px solid #999}
+.result h3{color:black}
+.line{border-color:#ddd}
+.small{color:#555}
+.no-print,footer{display:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+<h2>Machine Repair Calculator</h2>
+<p>Workshop Repair & Maintenance Cost Estimator</p>
+</header>
+<main>
+<div class="card">
+<h3>1. Machine Information</h3>
+<label>Machine / Equipment</label>
+<select id="machine">
+<option>Angle Grinder</option>
+<option>Welding Machine</option>
+<option>Drilling Machine</option>
+<option>Cutting Machine</option>
+<option>Air Compressor</option>
+<option>Water Pump</option>
+<option>Concrete Mixer</option>
+<option>Generator</option>
+<option>Electric Motor</option>
+<option>Other Machine</option>
+</select>
+<label>Machine model / identification</label>
+<input id="model" placeholder="Enter model or machine ID">
+<label>Repair work / fault description</label>
+<textarea id="repair" placeholder="Describe repair work"></textarea>
+<label>Repair date</label>
+<input type="date" id="date">
+</div>
+
+<div class="card">
+<h3>2. Labour Cost</h3>
+<div class="grid">
+<div>
+<label>Labour hours</label>
+<input type="number" id="hours" min="0" value="0">
+</div>
+<div>
+<label>Hourly rate (Nu.)</label>
+<input type="number" id="rate" min="0" value="0">
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3>3. Spare Parts & Materials</h3>
+<div id="parts"></div>
+<button class="add no-print" onclick="addPart()">+ Add spare part</button>
+</div>
+
+<div class="card">
+<h3>4. Other Expenses</h3>
+<div class="grid">
+<div>
+<label>Consumables (Nu.)</label>
+<input type="number" id="consumables" min="0" value="0">
+</div>
+<div>
+<label>Transport (Nu.)</label>
+<input type="number" id="transport" min="0" value="0">
+</div>
+<div>
+<label>Other expenses (Nu.)</label>
+<input type="number" id="other" min="0" value="0">
+</div>
+<div>
+<label>Overhead (%)</label>
+<input type="number" id="overhead" min="0" value="10">
+</div>
+<div>
+<label>Profit (%)</label>
+<input type="number" id="profit" min="0" value="0">
+</div>
+</div>
+</div>
+
+<button class="calculate no-print" onclick="calculate()">CALCULATE REPAIR RATE</button>
+
+<div class="result" id="result">
+<h3>Repair Cost Summary</h3>
+<div class="line"><span>Labour cost</span><b id="rLabour">Nu. 0.00</b></div>
+<div class="line"><span>Spare parts</span><b id="rParts">Nu. 0.00</b></div>
+<div class="line"><span>Other direct expenses</span><b id="rOther">Nu. 0.00</b></div>
+<div class="line"><span>Overhead</span><b id="rOverhead">Nu. 0.00</b></div>
+<div class="line"><span>Profit</span><b id="rProfit">Nu. 0.00</b></div>
+<div class="total">Total: <span id="total">Nu. 0.00</span></div>
+<div class="small">All amounts are in Bhutanese Ngultrum (Nu.)</div>
+</div>
+
+<div class="actions no-print">
+<button class="secondary" onclick="window.print()">Print quotation</button>
+<button class="secondary" onclick="resetForm()">New calculation</button>
+</div>
+<footer>Workshop Machine Repair Calculator</footer>
+</main>
+
+<script>
+function money(n){
+return "Nu. "+n.toLocaleString("en-IN",{
+minimumFractionDigits:2,maximumFractionDigits:2
+});
+}
+function addPart(){
+const box=document.createElement("div");
+box.className="part";
+box.innerHTML=`
+<label>Part / Material description</label>
+<input class="pname" placeholder="e.g. Grinder bearing">
+<div class="grid">
+<div>
+<label>Quantity</label>
+<input class="pqty" type="number" min="0" value="1">
+</div>
+<div>
+<label>Unit price (Nu.)</label>
+<input class="pprice" type="number" min="0" value="0">
+</div>
+</div>
+<button class="remove no-print" onclick="this.parentElement.remove()">Remove</button>`;
+document.getElementById("parts").appendChild(box);
+}
+function val(id){
+return Math.max(0,Number(document.getElementById(id).value)||0);
+}
+function calculate(){
+const labour=val("hours")*val("rate");
+let parts=0;
+document.querySelectorAll(".part").forEach(p=>{
+parts+=(Math.max(0,Number(p.querySelector(".pqty").value)||0))*
+(Math.max(0,Number(p.querySelector(".pprice").value)||0));
+});
+const other=val("consumables")+val("transport")+val("other");
+const direct=labour+parts+other;
+const overhead=direct*val("overhead")/100;
+const profit=(direct+overhead)*val("profit")/100;
+const total=direct+overhead+profit;
+document.getElementById("rLabour").textContent=money(labour);
+document.getElementById("rParts").textContent=money(parts);
+document.getElementById("rOther").textContent=money(other);
+document.getElementById("rOverhead").textContent=money(overhead);
+document.getElementById("rProfit").textContent=money(profit);
+document.getElementById("total").textContent=money(total);
+document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+function resetForm(){
+if(!confirm("Start a new calculation?"))return;
+document.querySelectorAll("input").forEach(i=>{
+if(i.type==="date")i.value=new Date().toISOString().slice(0,10);
+else if(i.id==="overhead")i.value=10;
+else if(i.type==="number")i.value=0;
+else i.value="";
+});
+document.getElementById("machine").selectedIndex=0;
+document.getElementById("repair").value="";
+document.getElementById("parts").innerHTML="";
+addPart();
+calculate();
+}
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
+addPart();
+calculate();
+</script>
+</body>
+</html>
